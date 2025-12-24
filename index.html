@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AiVENT | Event Creator Group</title>
+    <!-- 外部ライブラリ: Tailwind CSS (スタイリング用) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: モダンで細いフォントを採用 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300&family=Noto+Sans+JP:wght@100;300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --accent-opacity: 0.6;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 背景Canvas: 没入感のある動的ビジュアル */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* セクション共通設定 */
+        .content-section {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        /* スクロール時のフェードインアニメーション */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .letter-spacing-widest {
+            letter-spacing: 0.6em;
+        }
+
+        /* スクロールダウンのインジケーター */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0.5;
+            text-align: center;
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 60px;
+            background: linear-gradient(to bottom, transparent, #fff, transparent);
+            margin: 1rem auto;
+            animation: scrollLineAnim 2.5s infinite;
+        }
+
+        @keyframes scrollLineAnim {
+            0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+            50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+            51% { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+            100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+        }
+
+        /* Coming Soonの装飾 */
+        .event-placeholder {
+            position: relative;
+            padding: 4rem 6rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .event-placeholder::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            animation: shine 4s infinite linear;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* ナビゲーション */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+            padding: 2.5rem;
+            z-index: 100;
+        }
+
+        .nav-link {
+            font-size: 0.7rem;
+            letter-spacing: 0.25em;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.4);
+            margin-left: 2.5rem;
+            transition: all 0.4s;
+            font-weight: 200;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* スムーススクロール */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景アニメーション用キャンバス -->
+    <canvas id="backgroundCanvas"></canvas>
+
+    <!-- 固定ナビゲーション -->
+    <nav>
+        <a href="#about" class="nav-link">ABOUT</a>
+        <a href="#events" class="nav-link">EVENTS</a>
+        <a href="#contact" class="nav-link">CONTACT</a>
+    </nav>
+
+    <!-- TOP SECTION -->
+    <section class="content-section">
+        <div class="reveal active">
+            <h1 class="text-6xl md:text-8xl font-extralight letter-spacing-widest mb-8">AiVENT</h1>
+            <p class="text-xs md:text-sm font-light tracking-[0.5em] text-white/50">境界を、美しく壊す。</p>
+        </div>
+        
+        <div class="scroll-indicator">
+            <p class="text-[10px] tracking-[0.4em] uppercase opacity-60">Scroll</p>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="content-section">
+        <div class="max-w-3xl reveal px-6">
+            <h2 class="text-[10px] tracking-[0.8em] text-white/30 mb-16 uppercase">The Identity</h2>
+            <div class="space-y-10 leading-[2.2] font-light text-sm md:text-lg text-white/90">
+                <p>愛知を拠点に活動する、イベントクリエイター集団「AiVENT」。</p>
+                <p>私たちは、単なる「市場」ではなく、<br class="hidden md:block">徹底的にキュレーションされた「体験」を構築します。</p>
+                <p>洗練された静寂と、高揚が共存する場所。<br class="hidden md:block">妥協のない美意識が、日常を特別な一刻へと変貌させます。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- EVENTS SECTION -->
+    <section id="events" class="content-section">
+        <div class="reveal">
+            <h2 class="text-[10px] tracking-[0.8em] text-white/30 mb-20 uppercase">Next Project</h2>
+            <div class="event-placeholder">
+                <p class="text-xs tracking-[0.4em] uppercase text-white/40">Coming Soon</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="content-section">
+        <div class="reveal">
+            <h2 class="text-[10px] tracking-[0.8em] text-white/30 mb-16 uppercase">Contact</h2>
+            <div class="flex flex-col space-y-8">
+                <a href="#" class="text-sm font-extralight tracking-[0.3em] hover:text-white/60 transition-all">INSTAGRAM</a>
+                <a href="#" class="text-sm font-extralight tracking-[0.3em] hover:text-white/60 transition-all">X (TWITTER)</a>
+            </div>
+            
+            <div class="mt-32">
+                <p class="text-[9px] text-white/20 tracking-[0.4em] uppercase">© AiVENT All Rights Reserved.</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * 背景アニメーション: Abstract Light Lines
+         * 暗闘に走る光のラインを制御します
+         */
+        const canvas = document.getElementById('backgroundCanvas');
+        const ctx = canvas.getContext('2d');
+        let lines = [];
+        let width, height;
+
+        class Line {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.length = Math.random() * 300 + 150;
+                this.speed = Math.random() * 0.4 + 0.05;
+                this.angle = Math.random() * Math.PI * 2;
+                this.opacity = 0;
+                this.maxOpacity = Math.random() * 0.25;
+                this.fadeSpeed = 0.003;
+                this.growing = true;
+            }
+
+            update() {
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed;
+
+                if (this.growing) {
+                    this.opacity += this.fadeSpeed;
+                    if (this.opacity >= this.maxOpacity) this.growing = false;
+                } else {
+                    this.opacity -= this.fadeSpeed;
+                    if (this.opacity <= 0) this.reset();
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                const ex = this.x + Math.cos(this.angle) * this.length;
+                const ey = this.y + Math.sin(this.angle) * this.length;
+                
+                const grad = ctx.createLinearGradient(this.x, this.y, ex, ey);
+                grad.addColorStop(0, 'transparent');
+                grad.addColorStop(0.5, `rgba(255, 255, 255, ${this.opacity})`);
+                grad.addColorStop(1, 'transparent');
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+            }
+        }
+
+        function initCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            lines = [];
+            const lineCount = Math.floor((width * height) / 40000) + 20;
+            for (let i = 0; i < lineCount; i++) {
+                lines.push(new Line());
+            }
+        }
+
+        function animate() {
+            // 残像効果を出すために薄く塗りつぶす
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+            ctx.fillRect(0, 0, width, height);
+            
+            lines.forEach(line => {
+                line.update();
+                line.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        /**
+         * スクロール監視: 要素が画面内に入った時にアニメーションをトリガー
+         */
+        const revealElements = document.querySelectorAll('.reveal');
+        function handleReveal() {
+            const triggerBottom = window.innerHeight * 0.85;
+            revealElements.forEach(el => {
+                const top = el.getBoundingClientRect().top;
+                if (top < triggerBottom) {
+                    el.classList.add('active');
+                }
+            });
+        }
+
+        // 初期化とイベント登録
+        window.addEventListener('resize', initCanvas);
+        window.addEventListener('scroll', handleReveal);
+        
+        window.onload = () => {
+            initCanvas();
+            animate();
+            handleReveal();
+        };
+    </script>
+</body>
+</html>
